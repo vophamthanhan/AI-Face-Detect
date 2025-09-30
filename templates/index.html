@@ -1,0 +1,220 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Celebrity Recognition & Q&A</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="min-h-screen bg-gradient-to-br from-[#f4f7ff] via-[#f7f9ff] to-[#f8f2ff] text-slate-700 antialiased px-6 py-12">
+
+  {% set details = namespace(full_name='', profession='', nationality='', famous_for='', achievements=[]) %}
+  {% if player_info is defined and player_info %}
+    {% for line in player_info.splitlines() %}
+      {% if '**Full Name**' in line %}
+        {% set details.full_name = line.split(':', 1)[-1].strip() %}
+      {% elif '**Profession**' in line %}
+        {% set details.profession = line.split(':', 1)[-1].strip() %}
+      {% elif '**Nationality**' in line %}
+        {% set details.nationality = line.split(':', 1)[-1].strip() %}
+      {% elif '**Famous For**' in line %}
+        {% set details.famous_for = line.split(':', 1)[-1].strip() %}
+      {% elif line.startswith('  - ') %}
+        {% set details.achievements = details.achievements + [line.replace('  - ', '').strip()] %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+
+  <div class="max-w-6xl mx-auto">
+    <div class="rounded-[36px] bg-white/90 backdrop-blur-sm shadow-[0_45px_120px_rgba(75,64,164,0.18)] p-8 lg:p-12 space-y-10">
+      <header class="flex items-center justify-between flex-wrap gap-6">
+        <div class="flex items-center gap-4">
+          <span class="text-3xl font-extrabold tracking-[0.3em] text-slate-900 uppercase">Stereo</span>
+          <span class="text-sm uppercase tracking-[0.5em] text-slate-400">Celeb Lab</span>
+        </div>
+        <div class="flex items-center gap-5 text-slate-400">
+          <div class="h-11 w-11 rounded-2xl bg-slate-100 grid place-items-center shadow-inner">
+            <span class="text-lg font-semibold">&#9679;</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="h-12 w-12 rounded-full bg-gradient-to-br from-rose-400 to-amber-400 shadow-lg grid place-items-center text-white text-sm font-semibold">
+              QA
+            </div>
+            <div class="text-sm font-semibold text-slate-500">You</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="grid gap-10 lg:grid-cols-[220px_minmax(0,1fr)_260px]">
+        <aside class="flex flex-col justify-between rounded-[30px] bg-white/60 shadow-inner p-6 space-y-8">
+          <div class="space-y-6">
+            <div class="text-xs uppercase tracking-[0.45em] text-slate-400">Navigate</div>
+            <nav class="space-y-3 text-sm font-semibold">
+              <div class="flex items-center gap-4 rounded-2xl bg-gradient-to-r from-rose-500 via-amber-400 to-amber-300 text-white px-4 py-3 shadow-md">
+                <div class="h-10 w-10 rounded-2xl bg-white/20 grid place-items-center text-lg">&#10022;</div>
+                <span>Explore</span>
+              </div>
+              <div class="flex items-center gap-4 rounded-2xl px-4 py-3 text-slate-500 hover:text-slate-800 transition">
+                <div class="h-10 w-10 rounded-2xl bg-slate-100 grid place-items-center text-lg text-rose-400">&#9835;</div>
+                <span>Songs</span>
+              </div>
+              <div class="flex items-center gap-4 rounded-2xl px-4 py-3 text-slate-500 hover:text-slate-800 transition">
+                <div class="h-10 w-10 rounded-2xl bg-slate-100 grid place-items-center text-lg text-rose-400">&#9733;</div>
+                <span>Artists</span>
+              </div>
+              <div class="flex items-center gap-4 rounded-2xl px-4 py-3 text-slate-500 hover:text-slate-800 transition">
+                <div class="h-10 w-10 rounded-2xl bg-slate-100 grid place-items-center text-lg text-rose-400">&#9776;</div>
+                <span>Albums</span>
+              </div>
+            </nav>
+          </div>
+
+          <div class="space-y-3">
+            <div class="text-xs uppercase tracking-[0.45em] text-slate-400">Share</div>
+            <div class="flex gap-3">
+              <a class="h-10 w-10 rounded-2xl bg-gradient-to-br from-rose-500 to-rose-400 text-white grid place-items-center text-lg shadow-md" href="#" aria-label="Instagram">&#9678;</a>
+              <a class="h-10 w-10 rounded-2xl bg-gradient-to-br from-sky-400 to-sky-500 text-white grid place-items-center text-lg shadow-md" href="#" aria-label="Twitter">&#9681;</a>
+              <a class="h-10 w-10 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-500 text-white grid place-items-center text-lg shadow-md" href="#" aria-label="YouTube">&#9654;</a>
+            </div>
+          </div>
+        </aside>
+
+        <main class="space-y-8">
+          <form method="POST" enctype="multipart/form-data" class="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#fe6f6f] via-[#ff8c6b] to-[#ffb881] text-white shadow-[0_35px_80px_rgba(255,112,112,0.32)] p-8 lg:p-10 space-y-8">
+            <div class="flex flex-col lg:flex-row items-start lg:items-center gap-10">
+              <div class="relative shrink-0">
+                <div class="w-48 h-48 rounded-full border-[12px] border-white/30 shadow-2xl overflow-hidden grid place-items-center bg-white/10 backdrop-blur-sm">
+                  {% if result_img_data %}
+                    <img src="data:image/jpeg;base64,{{ result_img_data }}" alt="Detected Celebrity" class="w-full h-full object-cover">
+                  {% else %}
+                    <div class="flex flex-col items-center justify-center text-center px-4 text-white/80 text-sm font-medium leading-relaxed">
+                      <span class="text-3xl mb-2">+</span>
+                      Upload a portrait<br>to begin
+                    </div>
+                  {% endif %}
+                </div>
+                {% if result_img_data %}
+                  <span class="absolute -bottom-4 left-1/2 -translate-x-1/2 bg-white text-rose-500 px-4 py-1 rounded-full text-xs font-semibold shadow-lg uppercase tracking-widest">Detected</span>
+                {% endif %}
+              </div>
+
+              <div class="flex-1 space-y-6">
+                <div class="space-y-2">
+                  <p class="uppercase text-xs tracking-[0.45em] text-white/70">Now Playing</p>
+                  <h1 class="text-4xl lg:text-5xl font-extrabold tracking-tight">
+                    {{ details.full_name or 'Celebrity Detector' }}
+                  </h1>
+                  <p class="text-white/80 text-sm lg:text-base max-w-xl">
+                    {{ details.famous_for or 'Identify celebrities instantly. Upload a photo and let the Q&A assistant surface fast facts, achievements, and answers to anything you want to know.' }}
+                  </p>
+                </div>
+
+                <label for="image-upload" class="block group">
+                  <div class="rounded-[26px] border border-white/30 bg-white/15 hover:bg-white/25 transition px-6 py-4 flex items-center gap-4 text-sm lg:text-base font-semibold">
+                    <div class="h-12 w-12 rounded-2xl bg-white/20 grid place-items-center text-lg group-hover:scale-105 transition">&#8593;</div>
+                    <div>
+                      <span>Choose an image to recognise a celebrity</span>
+                      <p class="text-xs uppercase tracking-[0.35em] text-white/70 mt-1">JPG · PNG</p>
+                    </div>
+                  </div>
+                  <input id="image-upload" type="file" name="image" accept="image/*" required class="hidden">
+                </label>
+
+                <button type="submit" class="inline-flex items-center gap-3 bg-white text-rose-500 hover:text-rose-600 px-6 py-3 rounded-full font-semibold shadow-lg hover:shadow-xl transition">
+                  <span class="text-lg">&#9654;</span>
+                  Detect Celebrity
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div class="grid gap-6 sm:grid-cols-2">
+            <div class="rounded-[28px] bg-white shadow-[0_20px_60px_rgba(15,23,42,0.08)] p-6 space-y-3">
+              <div class="flex items-center gap-3 text-sm font-semibold text-rose-400 uppercase tracking-[0.35em]">Profile</div>
+              <h3 class="text-2xl font-bold text-slate-900">
+                {{ details.profession or 'Awaiting detection' }}
+              </h3>
+              <p class="text-sm text-slate-500">
+                {{ details.nationality or 'Upload a photo to unlock quick facts and bio details.' }}
+              </p>
+            </div>
+            <div class="rounded-[28px] bg-white shadow-[0_20px_60px_rgba(15,23,42,0.08)] p-6 space-y-3">
+              <div class="flex items-center gap-3 text-sm font-semibold text-amber-500 uppercase tracking-[0.35em]">Highlights</div>
+              <h3 class="text-2xl font-bold text-slate-900">
+                {% if details.achievements %}
+                  {{ "%02d" % (details.achievements|length) }} Achievements
+                {% else %}
+                  Spotlight
+                {% endif %}
+              </h3>
+              <p class="text-sm text-slate-500">
+                {{ details.famous_for or 'Once identified, you will see what makes this star famous at a glance.' }}
+              </p>
+            </div>
+          </div>
+        </main>
+
+        <section class="space-y-6">
+          <div class="rounded-[28px] bg-white shadow-[0_20px_70px_rgba(15,23,42,0.08)] p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-bold text-slate-900">Top Achievements</h2>
+              <span class="text-xs uppercase tracking-[0.3em] text-slate-400">Download</span>
+            </div>
+            {% if details.achievements %}
+              <ul class="space-y-3">
+                {% for achievement in details.achievements %}
+                  <li class="flex items-center gap-4 rounded-2xl bg-slate-50 px-4 py-3 shadow-inner">
+                    <div class="h-12 w-12 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-400 text-white grid place-items-center font-semibold">
+                      {{ "%02d" % loop.index }}
+                    </div>
+                    <div class="flex-1">
+                      <p class="font-semibold text-slate-800">{{ achievement }}</p>
+                      <p class="text-xs uppercase tracking-[0.3em] text-slate-400">Highlight</p>
+                    </div>
+                    <button type="button" class="h-10 w-10 rounded-full bg-white text-rose-400 grid place-items-center shadow">&#9208;</button>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <div class="rounded-2xl border-2 border-dashed border-slate-200 px-4 py-10 text-center text-sm text-slate-400">
+                Upload a celebrity photo to reveal a curated list of their standout achievements.
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="rounded-[28px] bg-white shadow-[0_20px_70px_rgba(15,23,42,0.08)] p-6 space-y-4">
+            <h2 class="text-lg font-bold text-slate-900">Ask About This Celebrity</h2>
+            {% if result_img_data %}
+              <form method="POST" class="space-y-4">
+                <input type="hidden" name="player_name" value="{{ details.full_name or 'Unknown Celebrity' }}">
+                <input type="hidden" name="player_info" value="{{ player_info|e }}">
+                <input type="hidden" name="result_img_data" value="{{ result_img_data }}">
+                <input name="question" placeholder="What would you like to know?" required class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-300 focus:border-transparent transition">
+                <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-rose-500 to-amber-400 text-white font-semibold py-3 shadow-lg hover:shadow-xl transition">
+                  <span>Ask</span>
+                  <span class="text-lg">&#10148;</span>
+                </button>
+              </form>
+            {% else %}
+              <p class="text-sm text-slate-500">
+                Once we recognise a celebrity, you can ask any follow-up questions and the assistant will respond instantly.
+              </p>
+            {% endif %}
+          </div>
+
+          {% if answer %}
+            <div class="answer-box rounded-[28px] bg-gradient-to-br from-[#312e81] via-[#4338ca] to-[#111827] text-slate-100 shadow-[0_20px_70px_rgba(17,24,39,0.25)]">
+              <div class="space-y-3">
+                <h2 class="text-lg font-bold text-white">Answer</h2>
+                <p class="text-sm leading-relaxed">{{ answer }}</p>
+              </div>
+            </div>
+          {% endif %}
+        </section>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
